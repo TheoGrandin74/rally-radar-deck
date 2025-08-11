@@ -12,7 +12,7 @@ interface TennisMatch {
   tournament: string;
   round: string;
   court: string;
-  status: "live" | "completed" | "upcoming";
+  status: "liver" | "completed" | "upcoming";
   startTime: string;
   surface: string;
   player1: {
