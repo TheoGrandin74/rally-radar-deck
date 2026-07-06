@@ -43,8 +43,12 @@ export const TennisMatchCard = ({ match, onClick }: TennisMatchCardProps) => {
 
   const getWinner = () => {
     if (match.status !== "completed") return null;
-    const p1Sets = match.player1.sets.filter(set => set > match.player2.sets[match.player1.sets.indexOf(set)]).length;
-    const p2Sets = match.player2.sets.filter(set => set > match.player1.sets[match.player2.sets.indexOf(set)]).length;
+    const p1Sets = match.player1.sets.reduce(
+      (acc, set, idx) => acc + (set > match.player2.sets[idx] ? 1 : 0), 0
+    );
+    const p2Sets = match.player2.sets.reduce(
+      (acc, set, idx) => acc + (set > match.player1.sets[idx] ? 1 : 0), 0
+    );
     return p1Sets > p2Sets ? 1 : 2;
   };
 

@@ -7,12 +7,25 @@ import { MatchDetailModal } from "@/components/MatchDetailModal";
 import { mockMatches } from "@/data/mockMatches";
 import { Trophy, Activity, Calendar, TrendingUp } from "lucide-react";
 
+interface MatchStats {
+  aces: number;
+  doubleFaults: number;
+  firstServePercentage: number;
+  firstServePointsWon: number;
+  secondServePointsWon: number;
+  breakPointsConverted: string;
+  winners: number;
+  unforcedErrors: number;
+  totalPoints: number;
+  gameTime: string;
+}
+
 interface TennisMatch {
   id: string;
   tournament: string;
   round: string;
   court: string;
-  status: "liver" | "completed" | "upcoming";
+  status: "live" | "completed" | "upcoming";
   startTime: string;
   surface: string;
   player1: {
@@ -27,8 +40,8 @@ interface TennisMatch {
     ranking: number;
     sets: number[];
   };
-  player1Stats: any;
-  player2Stats: any;
+  player1Stats: MatchStats;
+  player2Stats: MatchStats;
 }
 
 const Index = () => {
