@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Trophy, Users } from "lucide-react";
+import { memo, useMemo } from "react";
 
 interface Player {
   name: string;
@@ -27,28 +28,34 @@ interface TennisMatchCardProps {
   onClick: (match: TennisMatch) => void;
 }
 
-export const TennisMatchCard = ({ match, onClick }: TennisMatchCardProps) => {
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "live":
-        return "bg-destructive text-destructive-foreground animate-pulse";
-      case "completed":
-        return "bg-success text-success-foreground";
-      case "upcoming":
-        return "bg-muted text-muted-foreground";
-      default:
-        return "bg-muted text-muted-foreground";
-    }
-  };
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case "live":
+      return "bg-destructive text-destructive-foreground animate-pulse";
+    case "completed":
+      return "bg-success text-success-foreground";
+    case "upcoming":
+      return "bg-muted text-muted-foreground";
+    default:
+      return "bg-muted text-muted-foreground";
+  }
+};
 
-  const getWinner = () => {
+export const TennisMatchCard = memo(({ match, onClick }: TennisMatchCardProps) => {
+  // Compare sets position-by-position instead of the previous O(n²)
+  // filter/indexOf combo (which also misread duplicate scores). Memoized so it
+  // only recomputes when this match's data changes.
+  const winner = useMemo(() => {
     if (match.status !== "completed") return null;
-    const p1Sets = match.player1.sets.filter(set => set > match.player2.sets[match.player1.sets.indexOf(set)]).length;
-    const p2Sets = match.player2.sets.filter(set => set > match.player1.sets[match.player2.sets.indexOf(set)]).length;
+    let p1Sets = 0;
+    let p2Sets = 0;
+    match.player1.sets.forEach((set, index) => {
+      const opponent = match.player2.sets[index];
+      if (set > opponent) p1Sets++;
+      else if (opponent > set) p2Sets++;
+    });
     return p1Sets > p2Sets ? 1 : 2;
-  };
-
-  const winner = getWinner();
+  }, [match.status, match.player1.sets, match.player2.sets]);
 
   return (
     <Card className="hover:shadow-lg transition-all duration-300 cursor-pointer group" onClick={() => onClick(match)}>
@@ -133,4 +140,5 @@ export const TennisMatchCard = ({ match, onClick }: TennisMatchCardProps) => {
       </CardContent>
     </Card>
   );
-};
+});
+TennisMatchCard.displayName = "TennisMatchCard";
