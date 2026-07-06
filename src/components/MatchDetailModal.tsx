@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Trophy, Target, Zap, TrendingUp, Clock, MapPin } from "lucide-react";
+import { memo } from "react";
 
 interface Player {
   name: string;
@@ -45,57 +46,61 @@ interface MatchDetailModalProps {
   onClose: () => void;
 }
 
-export const MatchDetailModal = ({ match, isOpen, onClose }: MatchDetailModalProps) => {
-  if (!match) return null;
+interface StatComparisonProps {
+  label: string;
+  player1Value: number;
+  player2Value: number;
+  player1Name: string;
+  player2Name: string;
+  isPercentage?: boolean;
+  icon?: any;
+}
 
-  const StatComparison = ({ 
-    label, 
-    player1Value, 
-    player2Value, 
-    player1Name, 
-    player2Name, 
-    isPercentage = false,
-    icon: Icon 
-  }: {
-    label: string;
-    player1Value: number;
-    player2Value: number;
-    player1Name: string;
-    player2Name: string;
-    isPercentage?: boolean;
-    icon?: any;
-  }) => {
-    const total = player1Value + player2Value;
-    const player1Percentage = total > 0 ? (player1Value / total) * 100 : 50;
-    const player2Percentage = 100 - player1Percentage;
+// Hoisted out of MatchDetailModal and memoized: defining it inside the parent
+// recreated the component type on every render, forcing React to unmount and
+// remount the entire stats subtree instead of cheaply updating it.
+const StatComparison = memo(({
+  label,
+  player1Value,
+  player2Value,
+  isPercentage = false,
+  icon: Icon,
+}: StatComparisonProps) => {
+  const total = player1Value + player2Value;
+  const player1Percentage = total > 0 ? (player1Value / total) * 100 : 50;
+  const player2Percentage = 100 - player1Percentage;
 
-    return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
-            <span className="text-sm font-medium">{label}</span>
-          </div>
-        </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-mono">{isPercentage ? `${player1Value}%` : player1Value}</span>
-          <span className="font-mono">{isPercentage ? `${player2Value}%` : player2Value}</span>
-        </div>
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="flex-1 bg-muted rounded-full h-2 relative overflow-hidden">
-            <div 
-              className="bg-primary h-full transition-all duration-500" 
-              style={{ width: `${player1Percentage}%` }}
-            />
-            <div 
-              className="bg-accent h-full absolute top-0 right-0 transition-all duration-500" 
-              style={{ width: `${player2Percentage}%` }}
-            />
-          </div>
+          {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+          <span className="text-sm font-medium">{label}</span>
         </div>
       </div>
-    );
-  };
+      <div className="flex items-center justify-between text-sm">
+        <span className="font-mono">{isPercentage ? `${player1Value}%` : player1Value}</span>
+        <span className="font-mono">{isPercentage ? `${player2Value}%` : player2Value}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="flex-1 bg-muted rounded-full h-2 relative overflow-hidden">
+          <div
+            className="bg-primary h-full transition-all duration-500"
+            style={{ width: `${player1Percentage}%` }}
+          />
+          <div
+            className="bg-accent h-full absolute top-0 right-0 transition-all duration-500"
+            style={{ width: `${player2Percentage}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+});
+StatComparison.displayName = "StatComparison";
+
+export const MatchDetailModal = ({ match, isOpen, onClose }: MatchDetailModalProps) => {
+  if (!match) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

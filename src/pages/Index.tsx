@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -35,14 +35,20 @@ const Index = () => {
   const [selectedMatch, setSelectedMatch] = useState<TennisMatch | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleMatchClick = (match: TennisMatch) => {
+  const handleMatchClick = useCallback((match: TennisMatch) => {
     setSelectedMatch(match);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  const liveMatches = mockMatches.filter(match => match.status === "live");
-  const completedMatches = mockMatches.filter(match => match.status === "completed");
-  const upcomingMatches = mockMatches.filter(match => match.status === "upcoming");
+  const handleModalClose = useCallback(() => setIsModalOpen(false), []);
+
+  // Partition the matches once instead of running three full scans on every
+  // render (e.g. every time the detail modal opens or closes).
+  const { liveMatches, completedMatches, upcomingMatches } = useMemo(() => ({
+    liveMatches: mockMatches.filter(match => match.status === "live"),
+    completedMatches: mockMatches.filter(match => match.status === "completed"),
+    upcomingMatches: mockMatches.filter(match => match.status === "upcoming"),
+  }), []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
@@ -185,7 +191,7 @@ const Index = () => {
         <MatchDetailModal
           match={selectedMatch}
           isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
+          onClose={handleModalClose}
         />
       </div>
     </div>
